@@ -35,11 +35,26 @@ class SupabaseClient:
         load_env_file(".env.local")
         load_env_file("dashboard/.env.local")
         self.url = (url or os.environ.get("SUPABASE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or "").rstrip("/")
-        self.key = service_key or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or ""
+        self.api_key = os.environ.get("SUPABASE_ANON_KEY") or os.environ.get("NEXT_PUBLIC_SUPABASE_ANON_KEY") or ""
+        self.key = service_key or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_AUTH_TOKEN") or ""
+        if not self.key and self.url and self.api_key:
+            admin_email = os.environ.get("SUPABASE_ADMIN_EMAIL") or os.environ.get("ADMIN_EMAIL") or ""
+            admin_pw = os.environ.get("SUPABASE_ADMIN_PASSWORD") or ""
+            if admin_email and admin_pw:
+                auth_resp = requests.post(
+                    f"{self.url}/auth/v1/token?grant_type=password",
+                    headers={"apikey": self.api_key, "Content-Type": "application/json"},
+                    json={"email": admin_email, "password": admin_pw},
+                    timeout=15,
+                )
+                auth_resp.raise_for_status()
+                self.key = auth_resp.json().get("access_token", "")
+        if not self.api_key:
+            self.api_key = self.key
         if not self.url or not self.key:
-            raise RuntimeError("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY")
+            raise RuntimeError("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY / admin auth")
         self.headers = {
-            "apikey": self.key,
+            "apikey": self.api_key,
             "Authorization": f"Bearer {self.key}",
             "Content-Type": "application/json",
         }
@@ -94,7 +109,7 @@ class SupabaseClient:
 
             object_path = f"posts/{fb_post_id}/{index}{ext}"
             upload_headers = {
-                "apikey": self.key,
+                "apikey": self.api_key,
                 "Authorization": f"Bearer {self.key}",
                 "Content-Type": ctype,
                 "x-upsert": "true",

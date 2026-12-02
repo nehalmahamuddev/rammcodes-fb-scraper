@@ -35,7 +35,7 @@ export async function PATCH(
     patch.error_message = null;
   }
 
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
   const { data, error } = await sb
     .from("publications")
     .update(patch)

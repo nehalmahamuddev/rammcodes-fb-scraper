@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   await requireAdminPage();
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
 
   const [{ data: posts }, { data: settings }, { data: targetPage }] = await Promise.all([
     sb

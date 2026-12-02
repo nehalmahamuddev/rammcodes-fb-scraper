@@ -9,7 +9,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
   const { data: rows, error } = await sb
     .from("source_posts")
     .select("*, source_pages(slug, name), publications(status, edited_caption, scheduled_at, published_at, target_fb_post_id, unsupported_media)")

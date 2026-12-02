@@ -9,7 +9,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   const body = await req.json();
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
 
   if (body.app_settings) {
     const s = body.app_settings;
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     url.replace(/\/+$/, "").split("/").pop()?.toLowerCase() ||
     `page-${Date.now()}`;
 
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
   const { data, error } = await sb
     .from("source_pages")
     .insert({ slug, name, url, is_active: true })
@@ -83,7 +83,7 @@ export async function PUT(req: NextRequest) {
   }
 
   const body = await req.json();
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
   const { data, error } = await sb
     .from("source_pages")
     .update({ is_active: Boolean(body.is_active) })

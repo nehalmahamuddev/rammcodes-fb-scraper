@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
 
   const { data: targetPage } = await sb
     .from("target_pages")

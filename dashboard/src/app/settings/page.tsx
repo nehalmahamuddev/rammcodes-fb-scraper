@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   await requireAdminPage();
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
 
   const [{ data: targetPage }, { data: appSettings }, { data: sources }] = await Promise.all([
     sb.from("target_pages").select("*").limit(1).single(),

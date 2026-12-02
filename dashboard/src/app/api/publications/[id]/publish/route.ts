@@ -14,7 +14,7 @@ export async function POST(
 
   const { id } = await context.params;
   const body = await req.json().catch(() => ({}));
-  const sb = createAdminClient();
+  const sb = await createAdminClient();
 
   const { data: pub, error: pubErr } = await sb
     .from("publications")
