@@ -6,11 +6,8 @@ on:
     - cron: "*/30 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  scrape-new-posts:
+  scrape-and-sync:
     runs-on: ubuntu-latest
 
     steps:
@@ -31,26 +28,11 @@ jobs:
       - name: Install Playwright Chromium
         run: playwright install chromium --with-deps
 
-      - name: Check for new posts on Facebook page
+      - name: Scrape active source pages and sync to Supabase
         env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FB_EMAIL: ${{ secrets.FB_EMAIL }}
           FB_PASSWORD: ${{ secrets.FB_PASSWORD }}
         run: |
-          python scrape_facebook.py \
-            --url "https://www.facebook.com/rammcodes" \
-            --limit 15 \
-            --headless \
-            --incremental \
-            --output "rammcodes_posts.xlsx"
-
-      - name: Commit and push updated Excel sheet
-        run: |
-          if [ -n "$(git status --porcelain rammcodes_posts.xlsx)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add rammcodes_posts.xlsx
-            git commit -m "chore: update rammcodes_posts.xlsx with new posts"
-            git push
-          else
-            echo "No new posts or updates found."
-          fi
+          python scrape_and_sync.py --limit 15 --headless

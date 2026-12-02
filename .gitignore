@@ -1,7 +1,16 @@
-# Never commit browser session/cookies or credentials
+# Never commit browser session/cookies, db passwords, or env credentials
 fb_profile/
 .env
+.env*
+!.env.example
+.supabase_db_pw.tmp
+supabase/.temp/
 downloaded_images/
 __pycache__/
 *.py[cod]
 *.log
+
+# Next.js
+dashboard/.next/
+dashboard/node_modules/
+dashboard/out/
