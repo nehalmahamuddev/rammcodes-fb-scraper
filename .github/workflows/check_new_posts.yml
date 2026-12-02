@@ -1,0 +1,56 @@
+name: Check New Facebook Posts
+
+on:
+  schedule:
+    # Run every 30 minutes
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-new-posts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        run: playwright install chromium --with-deps
+
+      - name: Check for new posts on Facebook page
+        env:
+          FB_EMAIL: ${{ secrets.FB_EMAIL }}
+          FB_PASSWORD: ${{ secrets.FB_PASSWORD }}
+        run: |
+          python scrape_facebook.py \
+            --url "https://www.facebook.com/rammcodes" \
+            --limit 15 \
+            --headless \
+            --incremental \
+            --output "rammcodes_posts.xlsx"
+
+      - name: Commit and push updated Excel sheet
+        run: |
+          if [ -n "$(git status --porcelain rammcodes_posts.xlsx)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add rammcodes_posts.xlsx
+            git commit -m "chore: update rammcodes_posts.xlsx with new posts"
+            git push
+          else
+            echo "No new posts or updates found."
+          fi
